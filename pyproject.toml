@@ -10,8 +10,14 @@ dependencies = [
     "httpx[http2]>=0.28.1",
 ]
 
+[project.optional-dependencies]
+playwright = ["playwright"]
+
 [project.scripts]
 download = "async_m3u8.download:cli"
+# NB: playwright dependency group is required for
+# this script to function
+get-m3u8 = "async_m3u8.playwright_get_playlist:main"
 
 [build-system]
 requires = ["flit_core >=3.2,<4"]
