@@ -70,12 +70,8 @@ class DownloadWorker:
                 else:
                     # Any other handling goes here...
                     errors_seen += 1
-            except Exception as e:
-                log.error(
-                    "Non-HTTP error attepting to fetch %s - %s",
-                    url,
-                    str(e),
-                )
+            except Exception:
+                log.exception("Non-HTTP error attempting to fetch %s", url)
                 errors_seen += 1
             finally:
                 if errors_seen > 5:
@@ -103,11 +99,6 @@ async def reassemble(queue: asyncio.Queue, n_chunks: int, out_file: Path) -> int
 
         bytes_written = await hdl.tell()
     return bytes_written
-
-
-async def populate_queue(urls: list[str], url_queue: asyncio.Queue):
-    for u in urls:
-        await url_queue.put(u)
 
 
 async def main(m3u8_file: Path, out_file: Path):
