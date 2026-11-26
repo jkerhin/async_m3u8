@@ -1,5 +1,5 @@
 version = 1
-revision = 2
+revision = 5
 requires-python = ">=3.13"
 
 [[package]]
@@ -26,7 +26,7 @@ wheels = [
 
 [[package]]
 name = "async-m3u8"
-version = "0.1.0"
+version = "0.2.0"
 source = { editable = "." }
 dependencies = [
     { name = "aiofiles" },
@@ -39,6 +39,11 @@ playwright = [
     { name = "playwright" },
 ]
 
+[package.dev-dependencies]
+playwright = [
+    { name = "playwright" },
+]
+
 [package.metadata]
 requires-dist = [
     { name = "aiofiles", specifier = ">=24.1.0" },
@@ -47,6 +52,9 @@ requires-dist = [
     { name = "playwright", marker = "extra == 'playwright'" },
 ]
 provides-extras = ["playwright"]
+
+[package.metadata.requires-dev]
+playwright = [{ name = "playwright", specifier = ">=1.57.0" }]
 
 [[package]]
 name = "certifi"

@@ -1,6 +1,6 @@
 [project]
 name = "async-m3u8"
-version = "0.1.0"
+version = "0.2.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
@@ -27,6 +27,11 @@ build-backend = "flit_core.buildapi"
 line-length = 90
 [tool.ruff.lint.pycodestyle]
 max-doc-length = 120
+
+[dependency-groups]
+playwright = [
+    "playwright>=1.57.0",
+]
 [tool.ruff.lint]
 select = [
     # pycodestyle

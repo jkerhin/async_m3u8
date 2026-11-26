@@ -101,7 +101,7 @@ async def reassemble(queue: asyncio.Queue, n_chunks: int, out_file: Path) -> int
     return bytes_written
 
 
-async def main(m3u8_file: Path, out_file: Path):
+async def main(m3u8_file: Path, out_file: Path, url_prefix: str | None = None):
     url_list = get_url_list(m3u8_file)
 
     client = httpx.AsyncClient(http2=True, follow_redirects=True)
@@ -110,6 +110,8 @@ async def main(m3u8_file: Path, out_file: Path):
     NOT_IN_COOLDOWN.set()
 
     for counter, url in enumerate(url_list):
+        if url_prefix:
+            url = url_prefix + url
         await url_queue.put((counter, url))
     log.info("Populated URL queue with %d urls", len(url_list))
 
@@ -141,8 +143,14 @@ async def main(m3u8_file: Path, out_file: Path):
     type=click.Path(path_type=Path),
     help="Filname that output will be saved to",
 )
+@click.option(
+    "-u",
+    "--relative-url",
+    type=str,
+    help="Prepend this relative URL to all entries in m3u8 playlist",
+)
 @click.argument("m3u8_file", type=click.Path(exists=True, path_type=Path), nargs=1)
-def cli(out_file: Path | None, m3u8_file: Path):
+def cli(out_file: Path | None, relative_url: str | None, m3u8_file: Path):
     logging.basicConfig(format=log_fmt, level=logging.INFO)
     logging.getLogger("httpx").setLevel(logging.WARNING)
     if not out_file:
@@ -150,7 +158,7 @@ def cli(out_file: Path | None, m3u8_file: Path):
         out_name = m3u8_file.name.replace(m3u8_file.suffix, ".bin")
         out_file = m3u8_file.with_name(out_name)
     log.info("Will write to %s", str(out_file))
-    asyncio.run(main(m3u8_file=m3u8_file, out_file=out_file))
+    asyncio.run(main(m3u8_file=m3u8_file, out_file=out_file, url_prefix=relative_url))
 
 
 if __name__ == "__main__":
