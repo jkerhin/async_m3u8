@@ -5,7 +5,7 @@ from pathlib import Path
 
 import aiofiles
 import click
-import httpx
+import httpx2
 
 from async_m3u8.common import get_url_list, log_fmt
 
@@ -20,7 +20,7 @@ class DownloadWorker:
 
     def __init__(
         self,
-        httpx_client: httpx.AsyncClient,
+        httpx_client: httpx2.AsyncClient,
         url_queue: asyncio.Queue,
         result_queue: asyncio.Queue,
     ):
@@ -43,7 +43,7 @@ class DownloadWorker:
                 r = await self.httpx_client.get(url=url)
                 r.raise_for_status()
                 return r.content
-            except httpx.HTTPStatusError as e:
+            except httpx2.HTTPStatusError as e:
                 log.error("Status error attempting to fetch %s - %s", url, str(e))
                 status_code: int = e.response.status_code
                 if status_code == 429:
@@ -75,7 +75,7 @@ class DownloadWorker:
                 errors_seen += 1
             finally:
                 if errors_seen > 5:
-                    raise RuntimeError("Too many errors trying to fetch %s", self.url)
+                    raise RuntimeError("Too many errors trying to fetch %s", url)
 
 
 async def reassemble(queue: asyncio.Queue, n_chunks: int, out_file: Path) -> int:
@@ -104,7 +104,7 @@ async def reassemble(queue: asyncio.Queue, n_chunks: int, out_file: Path) -> int
 async def main(m3u8_file: Path, out_file: Path, url_prefix: str | None = None):
     url_list = get_url_list(m3u8_file)
 
-    client = httpx.AsyncClient(http2=True, follow_redirects=True)
+    client = httpx2.AsyncClient(http2=True, follow_redirects=True, timeout=20)
     url_queue = asyncio.Queue()
     result_queue = asyncio.Queue()
     NOT_IN_COOLDOWN.set()
@@ -152,7 +152,7 @@ async def main(m3u8_file: Path, out_file: Path, url_prefix: str | None = None):
 @click.argument("m3u8_file", type=click.Path(exists=True, path_type=Path), nargs=1)
 def cli(out_file: Path | None, relative_url: str | None, m3u8_file: Path):
     logging.basicConfig(format=log_fmt, level=logging.INFO)
-    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpx2").setLevel(logging.WARNING)
     if not out_file:
         # FIXME: figure out how to name output file...
         out_name = m3u8_file.name.replace(m3u8_file.suffix, ".bin")
