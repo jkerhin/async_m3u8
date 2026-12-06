@@ -102,7 +102,7 @@ async def reassemble(queue: asyncio.Queue, n_chunks: int, out_file: Path) -> int
 
 
 async def main(m3u8_file: Path, out_file: Path, url_prefix: str | None = None):
-    url_list = get_url_list(m3u8_file)
+    url_list = await get_url_list(m3u8_file)
 
     client = httpx2.AsyncClient(http2=True, follow_redirects=True, timeout=20)
     url_queue = asyncio.Queue()

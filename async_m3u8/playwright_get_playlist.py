@@ -9,7 +9,7 @@ from pathlib import Path
 import click
 
 try:
-    from playwright.sync_api import sync_playwright, Response  # noqa: I001
+    from playwright.sync_api import sync_playwright, Response  # noqa: I001 # ty: ignore[import-not-found]
 except ImportError:
     print("Please install 'async-m3u8[playwright]' to use this command")
     sys.exit(1)

@@ -1,6 +1,11 @@
 # About
 
-Simple workspace to play with/prototype an async downloader for M3U8 playlists
+Utility for quickly downloading files from an m3u8 playlist
+
+Uses multiple async connections to download chunks of the playlist in paralell,
+enabling faster downloads.
+
+Able to hanlde both standard "index" m3u8 playlists as well as "master" m3u8 playlists
 
 ## Sample Data
 

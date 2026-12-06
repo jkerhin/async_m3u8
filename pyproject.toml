@@ -1,6 +1,6 @@
 [project]
 name = "async-m3u8"
-version = "0.3.0"
+version = "0.4.0"
 description = "Asynchronously download all the segments from an m3u8 playlist"
 readme = "README.md"
 requires-python = ">=3.13"
